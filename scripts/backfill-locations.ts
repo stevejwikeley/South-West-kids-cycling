@@ -8,8 +8,7 @@
 // Every proposal is then checked with postcodes.io: it must exist and sit
 // in the event's region, or it's rejected and printed with the reason.
 //
-// Writes with the service-role key (bypasses RLS — trusted local-only use,
-// like scripts/backfill-descriptions.mjs).
+// Writes with the service-role key (bypasses RLS — trusted local-only use).
 //
 // Preview:  node --experimental-strip-types --env-file=.env.local scripts/backfill-locations.ts
 // Write:    node --experimental-strip-types --env-file=.env.local scripts/backfill-locations.ts --apply
