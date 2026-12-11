@@ -105,7 +105,6 @@ export async function submitPublicEventForm(_prevState: PublicSubmitState, formD
     organiser_name: parsed.values.organiser_name,
     organiser_contact: parsed.values.organiser_contact,
     club_id: parsed.values.club_id,
-    description: parsed.values.description,
     // kind is now a required field on ExtractedEvent, populated from
     // the form's kind selection by parseEventForm. It's persisted like
     // all other fields by saveCandidates.
