@@ -36,11 +36,6 @@ const candidate = (over: Record<string, unknown> = {}) => ({
 
 const SAME_SPOT = { lat: 50.398633, lng: -4.021288 };
 
-test("a reworded AI description alone is not a change", () => {
-  const c = candidate({ description: "Round 5, with a short 15-minute race for the youngest riders first." });
-  assert.equal(candidateDiffersFromLive(c, live(), SAME_SPOT), false);
-});
-
 test("organiser written differently but the same organiser is not a change", () => {
   const c = candidate({ organiser_name: "South West Cyclocross League" });
   assert.equal(candidateDiffersFromLive(c, live(), SAME_SPOT), false);

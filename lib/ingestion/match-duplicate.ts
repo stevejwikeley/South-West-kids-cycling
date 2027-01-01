@@ -53,7 +53,7 @@ Which one (if any) is the same event as the new listing?`;
       let response;
       try {
         response = await client.messages.parse({
-          model: "claude-opus-5",
+          model: "claude-haiku-5-5",
           max_tokens: 500,
           output_config: { effort: "low", format: zodOutputFormat(MatchResultSchema) },
           messages: [{ role: "user", content: prompt }],

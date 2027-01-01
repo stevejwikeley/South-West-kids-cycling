@@ -15,10 +15,6 @@
 // fresh every scan (a dropped comma, "Rd" vs "Road", differently-ordered
 // clauses) and, unlike postcode, has no canonical form to normalize
 // against.
-//
-// description is excluded too: it's AI-written prose, regenerated in
-// different words on every scan, so it can never be compared — any two runs
-// disagree. A re-scan that differs only in description is the same event.
 import type { EventRow } from "@/lib/supabase/types";
 import { normalizePostcode } from "../postcode.ts";
 import { organiserSignal, venueNamesMatch, type DedupFields } from "./dedup-score.ts";

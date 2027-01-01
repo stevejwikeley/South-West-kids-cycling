@@ -42,7 +42,6 @@ export function occurrenceInsertRow(
     organiser_name: values.organiser_name,
     organiser_contact: values.organiser_contact,
     club_id: values.club_id,
-    description: values.description,
     region: values.region,
     source_type: "manual" as const,
     approved: true,
@@ -76,7 +75,6 @@ export function seriesInsertRow(values: SeriesFormValuesWithCoords, userId: stri
     organiser_name: values.organiser_name,
     organiser_contact: values.organiser_contact,
     club_id: values.club_id,
-    description: values.description,
     region: values.region,
     approved: true,
     created_by: userId,
@@ -106,7 +104,6 @@ export function seriesUpdateRow(values: SeriesFormValuesWithCoords, userId: stri
     organiser_name: values.organiser_name,
     organiser_contact: values.organiser_contact,
     club_id: values.club_id,
-    description: values.description,
     region: values.region,
     updated_by: userId,
   };
@@ -136,7 +133,6 @@ export function eventsPropagateUpdateRow(values: SeriesFormValuesWithCoords, use
     organiser_name: values.organiser_name,
     organiser_contact: values.organiser_contact,
     club_id: values.club_id,
-    description: values.description,
     region: values.region,
     updated_by: userId,
   };
