@@ -2,7 +2,7 @@ import { NextRequest, after } from "next/server";
 import { createEvents, type DateArray, type EventAttributes } from "ics";
 import { createPublicClient } from "@/lib/supabase/public";
 import { logFeedHit } from "@/lib/feed-hits";
-import { EVENT_DISCIPLINES } from "@/lib/mock-data";
+import { parseDisciplines, parseRegions, regionsToMatch } from "@/lib/event-filters";
 import type { DisciplineType, EventKind, EventRow, RegionType } from "@/lib/supabase/types";
 
 // Generated live on every request from the approved events table (spec
@@ -10,16 +10,6 @@ import type { DisciplineType, EventKind, EventRow, RegionType } from "@/lib/supa
 // next refresh with no separate publish step.
 export const dynamic = "force-dynamic";
 
-// Derived from EVENT_DISCIPLINES rather than hand-copied, so this can't
-// silently drift from the disciplines the rest of the site already knows
-// about the way it did before: this set was missing "coaching" — a value
-// already live in the discipline_type enum — so ?discipline=coaching had
-// its only filter term dropped and returned every race on the calendar
-// instead of an empty feed. EVENT_DISCIPLINES is still hand-maintained
-// against the live enum (see lib/supabase/types.ts), but now there is only
-// one place to update, not two.
-const DISCIPLINE_VALUES = new Set<DisciplineType>(EVENT_DISCIPLINES.map((d) => d.id));
-const REGION_VALUES = new Set<RegionType>(["devon", "cornwall", "somerset", "bristol", "both"]);
 const DISCIPLINE_LABELS: Record<DisciplineType, string> = {
   cx: "Cyclocross",
   xc: "XC",
@@ -103,30 +93,14 @@ function toIcsEvent(e: EventRow): EventAttributes {
 // yields an empty feed, because silently widening someone's club-only
 // subscription back out to every event in the region would be worse.
 function parseFilters(searchParams: URLSearchParams) {
-  const disciplines = (searchParams.get("discipline") ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter((s): s is DisciplineType => DISCIPLINE_VALUES.has(s as DisciplineType));
-  const regions = (searchParams.get("region") ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter((s): s is RegionType => REGION_VALUES.has(s as RegionType));
+  const disciplines = parseDisciplines(searchParams);
+  const regions = parseRegions(searchParams);
   const clubs = (searchParams.get("club") ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter((s) => UUID_RE.test(s));
   const kind = parseKind(searchParams);
   return { disciplines, regions, clubs, kind };
-}
-
-// "both" means Devon & Cornwall, so an event stored that way belongs in
-// either of those feeds — the same widening the calendar and embed views
-// already do (components/CalendarPage.tsx, app/embed/page.tsx). Without it a
-// ?region=devon subscriber silently loses every cross-county event.
-function regionsToMatch(regions: RegionType[]): RegionType[] {
-  const wanted = new Set<RegionType>(regions);
-  if (wanted.has("devon") || wanted.has("cornwall")) wanted.add("both");
-  return [...wanted];
 }
 
 // Subscribers commonly add more than one of these feeds, and the calendar

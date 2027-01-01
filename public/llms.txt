@@ -13,6 +13,7 @@ Each event lists: discipline, date, venue, age categories (Under 8s / 10s / 12s 
 - [Getting started](https://www.southwestkidscycling.uk/getting-started): a plain-English guide for parents new to youth racing
 - [Subscribe](https://www.southwestkidscycling.uk/subscribe): subscribe to new events by email digest or live calendar feed
 - [Calendar feed](https://www.southwestkidscycling.uk/calendar.ics): live ICS feed, subscribable in any calendar app, supports `?discipline=` and `?region=` filters
+- [Events API](https://www.southwestkidscycling.uk/api/v1/events): upcoming races as JSON, supports `?discipline=` and `?region=` filters
 - [Embeddable widget](https://www.southwestkidscycling.uk/embed): a compact events list other sites (e.g. club websites) can embed via iframe
 
 ## Scope

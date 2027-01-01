@@ -67,6 +67,7 @@ app/                    Routes (App Router)
   contact/                 Contact form (general enquiry / organiser account request)
   subscribe/               Calendar subscription instructions (email digest + ICS feed)
   calendar.ics/            Live ICS feed — supports ?discipline=, ?region=, ?club= and ?kind= filters
+  api/v1/events/           Public JSON feed of upcoming races — see "Events API"
   embed/                   Chrome-free events widget meant for <iframe> on other sites (also
                              takes ?kind=)
   events/[id]/            Public event detail page — shows the signup form when the event
@@ -171,6 +172,16 @@ The feed URL is always built against the production origin, never the origin the
 Filters travel between the two surfaces: the calendar page's three "Subscribe" buttons carry whatever filters are currently applied through as query params (`subscribeHref` in `components/CalendarPage.tsx`) and relabel themselves "Subscribe to these events", and `/subscribe` reads those params back to preselect the builder. Free-text search is deliberately excluded — a calendar feed has no equivalent, so a search-only filter still links to the plain subscribe page.
 
 On the feed route itself (`app/calendar.ics/route.ts`): unrecognised filter values are dropped rather than erroring, so a stale or mistyped subscription degrades to "no filter on that dimension" instead of breaking. The one deliberate exception is a well-formed but unknown club id, which yields an empty feed — silently widening a club-only subscription back out to every event in the South West would be the worse failure. `?region=devon` also matches events stored as `region: "both"` (Devon & Cornwall), matching how the calendar and `/embed` views have always filtered. The generated calendar's `X-WR-CALNAME` spells out the active filters, club names included, since that name is all a calendar app shows to distinguish several subscribed feeds.
+
+## Events API
+
+`GET /api/v1/events` returns upcoming races as JSON, for sites that want to draw the list in their own design instead of using the `/embed` iframe. It is public: no key, readable from any origin.
+
+- **What's in it:** every approved race dated today or later that isn't cancelled, soonest first, with no limit on the count. Training sessions are not included.
+- **Filters:** `?discipline=cx,xc` and `?region=devon,cornwall`, with the same rules as `/calendar.ics` (shared in `lib/event-filters.ts`).
+- **Fields:** `id`, `title`, `date`, `discipline` (`id`, `label`), `venue`, `postcode`, `region`, `status`, `ages`, `kidsOnly`, `bookingStatus`, `bookingUrl`, `organiserUrl`, `url`. `postcode` and `bookingUrl` can be null. Columns are selected by name in `lib/public-events.ts`, so organisers' names and contact details never reach it.
+- **Caching:** 5 minutes at the CDN. A failure is a 500 with `{ "error": … }` and isn't cached; treat it as "couldn't load", not "no races".
+- **Versioning:** new fields can be added to v1. Renaming or removing one needs a v2.
 
 ## Embeddable widget
 
